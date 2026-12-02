@@ -7,10 +7,17 @@ by hand, including the display.
 ## Screenshots
 
 <p>
-  <img src="docs/screenshot-1.jpg" width="30%" alt="Daisy's Quick Shot on Android" />
-  <img src="docs/screenshot-2.jpg" width="30%" alt="Daisy's Quick Shot on Android" />
-  <img src="docs/screenshot-3.jpg" width="30%" alt="Daisy's Quick Shot on Android" />
+  <img src="docs/floating-converter.jpg" width="30%" alt="Unit converter floating over a web page" />
+  <img src="docs/floating-converter-dark.jpg" width="30%" alt="Unit converter floating over a dark app" />
+  <img src="docs/settings.jpg" width="30%" alt="Settings screen showing readout styles and floating options" />
 </p>
+
+<p>
+  <sub><b>Floating converter over a web page</b> &nbsp;·&nbsp; <b>Over a dark app</b> &nbsp;·&nbsp; <b>Settings, readout styles</b></sub>
+</p>
+
+The panel sits over whatever you're doing — the numeral keypad included, so nothing
+pops the system keyboard. The display is seven-segment geometry, not a font.
 
 ## What it does
 
