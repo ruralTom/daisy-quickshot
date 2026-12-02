@@ -4,6 +4,14 @@ A calculator and unit converter for Android that lives in a floating window — 
 no AndroidX, no dependencies at all. About 4,500 lines of plain Java drawing everything
 by hand, including the display.
 
+## Screenshots
+
+<p>
+  <img src="docs/screenshot-1.jpg" width="30%" alt="Daisy's Quick Shot on Android" />
+  <img src="docs/screenshot-2.jpg" width="30%" alt="Daisy's Quick Shot on Android" />
+  <img src="docs/screenshot-3.jpg" width="30%" alt="Daisy's Quick Shot on Android" />
+</p>
+
 ## What it does
 
 - **Calculator** with an engineering/standard notation toggle.
@@ -72,4 +80,4 @@ Personal project, built for daily use. Bugs get fixed when they annoy someone en
 
 ## Licence
 
-Not yet chosen. Assume all rights reserved until one is added.
+MIT — see [LICENSE](LICENSE).
