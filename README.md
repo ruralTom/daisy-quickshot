@@ -1,0 +1,75 @@
+# Daisy's Quick Shot
+
+A calculator and unit converter for Android that lives in a floating window — no Gradle,
+no AndroidX, no dependencies at all. About 4,500 lines of plain Java drawing everything
+by hand, including the display.
+
+## What it does
+
+- **Calculator** with an engineering/standard notation toggle.
+- **Unit converter** across the usual categories, with its own on-screen keypad — the
+  system keyboard is never used, anywhere in the app.
+- **Readout styles**: pink VFD (default), cyan VFD, red LCD, vintage green LCD, plain
+  text, and a custom colour with hue/saturation/value pickers. The VFD styles are drawn
+  as real 7/14-segment vector geometry with a cached glow pass and ghosted unlit
+  segments, not a font.
+- **Floating panel**: opens over other apps, resizable, draggable, pinnable so it does
+  not bubble back up when you switch apps.
+- **Quick Settings tile** that collapses the shade and opens the calculator, plus a
+  draggable dot for bringing it back.
+- **PROCESS_TEXT** target: select `188.5cm` in any app and convert it.
+
+Pixel-verified on a Pixel at 1080x2340.
+
+## Building
+
+There is no Gradle wrapper to download and no dependency resolution step. `build.sh`
+drives the SDK build tools directly:
+
+```
+aapt2 compile -> aapt2 link -> javac -> d8 -> zipalign -> apksigner
+```
+
+You need:
+
+- JDK 17
+- Android build-tools (`aapt2`, `d8`, `zipalign`, `apksigner`)
+- An `android.jar` for the target platform
+- A signing keystore
+
+`build.sh` currently expects these under `$HOME/.local/opt` and reads the keystore from
+`keystore/`. Edit the paths at the top for your own layout, then:
+
+```
+./build.sh
+```
+
+The signed APK lands in `dist/`.
+
+## Source layout
+
+```
+app/AndroidManifest.xml
+app/java/com/daisy/quickshot/
+  PanelView.java      the panel: layout, keys, drag/resize, display wiring
+  SegView.java        the readout view (segment geometry or plain text)
+  SegFont.java        vector 7/14-segment glyph construction
+  Themes.java         palettes, including the custom-colour derivation
+  CalcEngine.java     expression evaluation, formatting, ENG mode
+  Units.java          conversion tables
+  SettingsActivity.java
+  OverlayService.java floating panel + drag dot
+  QuickShotTile.java  QS tile
+  ProcessText.java    PROCESS_TEXT entry point
+  Prefs.java / Ui.java
+app/res/              icons (adaptive, per-density) and values
+build.sh              the whole build
+```
+
+## Status
+
+Personal project, built for daily use. Bugs get fixed when they annoy someone enough.
+
+## Licence
+
+Not yet chosen. Assume all rights reserved until one is added.

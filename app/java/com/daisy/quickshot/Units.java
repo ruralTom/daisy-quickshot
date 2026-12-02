@@ -1,0 +1,335 @@
+package com.daisy.quickshot;
+
+import java.util.ArrayList;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Set;
+
+/**
+ * Conversion tables. Each unit carries a factor to its category base plus an
+ * offset (only temperature needs one). Every unit is toggleable in settings;
+ * {@link #on} just seeds the default set.
+ */
+public final class Units {
+
+    public static final class U {
+        public final String sym;
+        public final String name;
+        public final double factor;
+        public final double offset;
+        public final boolean on;
+
+        U(String sym, String name, double factor, double offset, boolean on) {
+            this.sym = sym; this.name = name; this.factor = factor; this.offset = offset; this.on = on;
+        }
+
+        public double toBase(double v) { return v * factor + offset; }
+        public double fromBase(double b) { return (b - offset) / factor; }
+    }
+
+    public static final class Cat {
+        public final String id;
+        public final String name;
+        public final U[] units;
+        Cat(String id, String name, U... units) {
+            this.id = id; this.name = name; this.units = units;
+        }
+        public U bySym(String s) {
+            for (U u : units) if (u.sym.equals(s)) return u;
+            return units[0];
+        }
+    }
+
+    private static U u(String sym, String name, double f, boolean on) {
+        return new U(sym, name, f, 0, on);
+    }
+
+    public static final Cat[] CATS = {
+        new Cat("LENGTH", "Length",
+            u("m",   "metre",        1,            true),
+            u("cm",  "centimetre",   0.01,         true),
+            u("mm",  "millimetre",   0.001,        true),
+            u("km",  "kilometre",    1000,         true),
+            u("in",  "inch",         0.0254,       true),
+            u("ft",  "foot",         0.3048,       true),
+            u("yd",  "yard",         0.9144,       false),
+            u("mi",  "mile",         1609.344,     true),
+            u("nmi", "nautical mile",1852,         false)),
+
+        new Cat("MASS", "Mass",
+            u("kg", "kilogram", 1,           true),
+            u("g",  "gram",     0.001,       true),
+            u("mg", "milligram",0.000001,    false),
+            u("lb", "pound",    0.45359237,  true),
+            u("oz", "ounce",    0.028349523, true),
+            u("st", "stone",    6.35029318,  false),
+            u("t",  "tonne",    1000,        false)),
+
+        new Cat("VOLUME", "Volume",
+            u("L",    "litre",        1,             true),
+            u("mL",   "millilitre",   0.001,         true),
+            u("m\u00B3", "cubic metre", 1000,        false),
+            u("in\u00B3","cubic inch",  0.016387064, false),
+            u("ft\u00B3","cubic foot",  28.316846592,false),
+            u("floz", "fluid ounce",  0.0295735296,  true),
+            u("cup",  "cup",          0.2365882365,  false),
+            u("pt",   "pint",         0.473176473,   false),
+            u("qt",   "quart",        0.946352946,   false),
+            u("gal",  "gallon",       3.785411784,   true)),
+
+        new Cat("TEMP", "Temperature",
+            u("\u00B0C", "Celsius",    1,     true),
+            new U("\u00B0F", "Fahrenheit", 5.0 / 9.0, -17.77777777777778, true),
+            new U("K",  "Kelvin",      1,     -273.15, false)),
+
+        new Cat("AREA", "Area",
+            u("m\u00B2",  "square metre", 1,             true),
+            u("cm\u00B2", "square cm",    0.0001,        false),
+            u("in\u00B2", "square inch",  0.00064516,    true),
+            u("ft\u00B2", "square foot",  0.09290304,    true),
+            u("yd\u00B2", "square yard",  0.83612736,    false),
+            u("acre",     "acre",         4046.8564224,  true),
+            u("ha",       "hectare",      10000,         false)),
+
+        new Cat("SPEED", "Speed",
+            u("m/s",  "metres/second", 1,          true),
+            u("km/h", "km/hour",       0.2777777778, true),
+            u("mph",  "miles/hour",    0.44704,    true),
+            u("ft/s", "feet/second",   0.3048,     false),
+            u("kn",   "knot",          0.5144444444, false)),
+
+        new Cat("TIME", "Time",
+            u("ms",  "millisecond", 0.001,     false),
+            u("s",   "second",      1,         true),
+            u("min", "minute",      60,        true),
+            u("h",   "hour",        3600,      true),
+            u("day", "day",         86400,     true),
+            u("wk",  "week",        604800,    false),
+            u("yr",  "year",        31557600,  false)),
+
+        new Cat("DATA", "Data",
+            u("bit", "bit",        0.125,          false),
+            u("B",   "byte",       1,              true),
+            u("KB",  "kilobyte",   1000,           true),
+            u("MB",  "megabyte",   1000000,        true),
+            u("GB",  "gigabyte",   1000000000,     true),
+            u("TB",  "terabyte",   1000000000000.0,true),
+            u("KiB", "kibibyte",   1024,           false),
+            u("MiB", "mebibyte",   1048576,        false),
+            u("GiB", "gibibyte",   1073741824,     false)),
+
+        new Cat("PRESSURE", "Pressure",
+            u("Pa",   "pascal",     1,            false),
+            u("kPa",  "kilopascal", 1000,         true),
+            u("bar",  "bar",        100000,       true),
+            u("psi",  "psi",        6894.757293,  true),
+            u("atm",  "atmosphere", 101325,       true),
+            u("mmHg", "mm mercury", 133.322387,   false),
+            u("inHg", "in mercury", 3386.38816,   false)),
+
+        new Cat("ENERGY", "Energy",
+            u("J",    "joule",      1,           true),
+            u("kJ",   "kilojoule",  1000,        true),
+            u("cal",  "calorie",    4.184,       false),
+            u("kcal", "kilocalorie",4184,        true),
+            u("Wh",   "watt hour",  3600,        false),
+            u("kWh",  "kilowatt hour", 3600000,  true),
+            u("BTU",  "BTU",        1055.05585,  false),
+            u("ftlb", "foot pound", 1.355817948, false)),
+
+        new Cat("POWER", "Power",
+            u("W",  "watt",       1,      true),
+            u("kW", "kilowatt",   1000,   true),
+            u("hp", "horsepower", 745.699872, true)),
+
+        new Cat("ANGLE", "Angle",
+            u("deg",  "degree", 1,               true),
+            u("rad",  "radian", 57.29577951308232, true),
+            u("grad", "gradian", 0.9,            false),
+            u("turn", "turn",   360,             false)),
+
+        new Cat("FUEL", "Fuel economy",
+            u("mpg",     "miles/gallon", 1,           true),
+            u("mpgUK",   "miles/gallon UK", 0.832674185, true),
+            u("km/L",    "km/litre",    2.352145833,  true),
+            u("L/100km", "litres/100km", -232.215,    true)),
+    };
+
+    private Units() {}
+
+    public static Cat cat(String id) {
+        for (Cat c : CATS) if (c.id.equals(id)) return c;
+        return CATS[0];
+    }
+
+    /**
+     * Fuel economy is reciprocal, not linear, so it gets its own path.
+     * Everything else is factor+offset.
+     */
+    public static double convert(double v, Cat c, U from, U to) {
+        if (c.id.equals("FUEL")) return fuel(v, from.sym, to.sym);
+        return to.fromBase(from.toBase(v));
+    }
+
+    private static double fuel(double v, String a, String b) {
+        if (a.equals(b)) return v;
+        if (v == 0) return 0;
+        double kml;
+        switch (a) {
+            case "mpg":   kml = v / 2.352145833; break;
+            case "mpgUK": kml = v / 2.824809363; break;
+            case "km/L":  kml = v; break;
+            default:      kml = v == 0 ? 0 : 100.0 / v; break; // L/100km
+        }
+        switch (b) {
+            case "mpg":   return kml * 2.352145833;
+            case "mpgUK": return kml * 2.824809363;
+            case "km/L":  return kml;
+            default:      return kml == 0 ? 0 : 100.0 / kml;
+        }
+    }
+
+    // ---- enabled-unit bookkeeping ----
+
+    public static Set<String> enabled(Prefs p, Cat c) {
+        String raw = p.enabledUnits(c.id);
+        Set<String> set = new LinkedHashSet<>();
+        if (raw == null) {
+            for (U u : c.units) if (u.on) set.add(u.sym);
+            if (set.isEmpty()) set.add(c.units[0].sym);
+            return set;
+        }
+        if (raw.isEmpty()) return set;
+        for (String s : raw.split("\u0001")) {
+            for (U u : c.units) if (u.sym.equals(s)) set.add(s);
+        }
+        if (set.isEmpty()) set.add(c.units[0].sym);
+        return set;
+    }
+
+    public static void setEnabled(Prefs p, Cat c, Set<String> set) {
+        StringBuilder sb = new StringBuilder();
+        for (U u : c.units) {
+            if (set.contains(u.sym)) {
+                if (sb.length() > 0) sb.append('\u0001');
+                sb.append(u.sym);
+            }
+        }
+        p.enabledUnits(c.id, sb.toString());
+    }
+
+    public static List<U> visible(Prefs p, Cat c) {
+        Set<String> on = enabled(p, c);
+        List<U> out = new ArrayList<>();
+        for (U u : c.units) if (on.contains(u.sym)) out.add(u);
+        return out;
+    }
+
+    /** Make sure a stored symbol is still selectable; fall back to the first enabled unit. */
+    public static U pick(Prefs p, Cat c, String sym) {
+        List<U> vis = visible(p, c);
+        for (U u : vis) if (u.sym.equals(sym)) return u;
+        for (U u : c.units) if (u.sym.equals(sym)) return u;
+        return vis.isEmpty() ? c.units[0] : vis.get(0);
+    }
+
+    // ---- category order / visibility ----
+
+    /** Categories in the user's order, minus anything hidden. Never empty. */
+    public static List<Cat> ordered(Prefs p) {
+        Set<String> hidden = new LinkedHashSet<>();
+        String h = p.catHidden();
+        if (h != null && !h.isEmpty()) {
+            for (String s : h.split(",")) if (!s.isEmpty()) hidden.add(s);
+        }
+        List<Cat> out = new ArrayList<>();
+        String raw = p.catOrder();
+        if (raw != null && !raw.isEmpty()) {
+            for (String id : raw.split(",")) {
+                if (id.isEmpty() || hidden.contains(id)) continue;
+                Cat c = byId(id);
+                if (c != null && !out.contains(c)) out.add(c);
+            }
+        }
+        for (Cat c : CATS) {
+            if (!out.contains(c) && !hidden.contains(c.id)) out.add(c);
+        }
+        if (out.isEmpty()) out.add(CATS[0]);
+        return out;
+    }
+
+    private static Cat byId(String id) {
+        for (Cat c : CATS) if (c.id.equals(id)) return c;
+        return null;
+    }
+
+    /** Every category in the user's order, hidden ones included — for settings. */
+    public static List<Cat> allOrdered(Prefs p) {
+        List<Cat> all = new ArrayList<>();
+        String raw = p.catOrder();
+        if (raw != null && !raw.isEmpty()) {
+            for (String id : raw.split(",")) {
+                Cat c = byId(id);
+                if (c != null && !all.contains(c)) all.add(c);
+            }
+        }
+        for (Cat c : CATS) if (!all.contains(c)) all.add(c);
+        return all;
+    }
+
+    public static void storeOrder(Prefs p, List<Cat> list) {
+        StringBuilder sb = new StringBuilder();
+        for (Cat c : list) {
+            if (sb.length() > 0) sb.append(',');
+            sb.append(c.id);
+        }
+        p.catOrder(sb.toString());
+    }
+
+    public static boolean isHidden(Prefs p, Cat c) {
+        String h = p.catHidden();
+        if (h == null || h.isEmpty()) return false;
+        for (String s : h.split(",")) if (c.id.equals(s)) return true;
+        return false;
+    }
+
+    public static void setHidden(Prefs p, Cat c, boolean hidden) {
+        Set<String> hiddenIds = new LinkedHashSet<>();
+        String h = p.catHidden();
+        if (h != null && !h.isEmpty()) {
+            for (String s : h.split(",")) if (!s.isEmpty()) hiddenIds.add(s);
+        }
+        if (hidden) {
+            // never let the picker go empty
+            if (ordered(p).size() <= 1 && !isHidden(p, c)) return;
+            hiddenIds.add(c.id);
+        } else {
+            hiddenIds.remove(c.id);
+        }
+        StringBuilder sb = new StringBuilder();
+        for (String s : hiddenIds) {
+            if (sb.length() > 0) sb.append(',');
+            sb.append(s);
+        }
+        p.catHidden(sb.toString());
+    }
+
+    /** Move a category one slot earlier (-1) or later (+1) in the stored order. */
+    public static void move(Prefs p, Cat target, int dir) {
+        List<Cat> all = new ArrayList<>();
+        String raw = p.catOrder();
+        if (raw != null && !raw.isEmpty()) {
+            for (String id : raw.split(",")) {
+                Cat c = byId(id);
+                if (c != null && !all.contains(c)) all.add(c);
+            }
+        }
+        for (Cat c : CATS) if (!all.contains(c)) all.add(c);
+        int i = all.indexOf(target);
+        int j = i + dir;
+        if (i < 0 || j < 0 || j >= all.size()) return;
+        all.remove(i);
+        all.add(j, target);
+        storeOrder(p, all);
+    }
+}

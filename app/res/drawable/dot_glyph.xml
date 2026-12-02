@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <group android:pivotX="54" android:pivotY="58" android:rotation="-6">
+
+        <!-- grip -->
+        <path
+            android:fillColor="#F2EDEA"
+            android:pathData="M44,56 L30,86 L44,90 L58,60 Z" />
+        <path
+            android:fillColor="#C94C7E"
+            android:pathData="M42,60 L33,84 L42,86 L51,63 Z" />
+
+        <!-- frame / dust cover -->
+        <path
+            android:fillColor="#C9A25A"
+            android:pathData="M46,50 L86,50 L86,56 L46,56 Z" />
+
+        <!-- trigger guard -->
+        <path
+            android:strokeColor="#E9C46A"
+            android:strokeWidth="3"
+            android:pathData="M58,56 L58,62 A9,9 0 0 0 76,62 L76,56" />
+        <!-- trigger -->
+        <path
+            android:strokeColor="#FF4F9A"
+            android:strokeWidth="2.6"
+            android:pathData="M62,57 Q62,65 59,66" />
+
+        <!-- slide -->
+        <path
+            android:fillColor="#E9C46A"
+            android:pathData="M24,40 L86,40 L86,50 L24,50 Z" />
+        <path
+            android:fillColor="#F8E7B4"
+            android:pathData="M24,40 L86,40 L86,41.6 L24,41.6 Z" />
+
+        <!-- serrations -->
+        <path android:fillColor="#B8913F" android:pathData="M30,42 h1.4 v7 h-1.4 z" />
+        <path android:fillColor="#B8913F" android:pathData="M34,42 h1.4 v7 h-1.4 z" />
+        <path android:fillColor="#B8913F" android:pathData="M38,42 h1.4 v7 h-1.4 z" />
+        <path android:fillColor="#B8913F" android:pathData="M42,42 h1.4 v7 h-1.4 z" />
+
+        <!-- rear sight -->
+        <path android:fillColor="#D4AF5E" android:pathData="M27,36 h7 v4 h-7 z" />
+        <!-- front sight -->
+        <path android:fillColor="#D4AF5E" android:pathData="M80,35 h4 v5 h-4 z" />
+
+        <!-- hammer -->
+        <path android:fillColor="#C9A25A" android:pathData="M24,40 L19,35 L22,32.5 L26,37 Z" />
+
+        <!-- mug -->
+        <path android:fillColor="#7A1F45" android:pathData="M12,74 h14 l-1.6,13 h-10.8 z" />
+        <path
+            android:strokeColor="#7A1F45"
+            android:strokeWidth="2.2"
+            android:pathData="M26,77 A3.4,3.4 0 0 1 26,83" />
+        <path
+            android:strokeColor="#FF9AC6"
+            android:strokeWidth="1.5"
+            android:strokeAlpha="0.75"
+            android:pathData="M17,70 Q19,67 17,64 Q15,61 17,58" />
+    </group>
+</vector>
