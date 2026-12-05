@@ -238,6 +238,26 @@ public final class CalcEngine {
         return plain;
     }
 
+    /**
+     * Conversion output: a fixed number of decimal places, trailing zeros dropped.
+     * The calculator keeps fmt()'s significant-digit budget; this is only for unit
+     * conversion, where "1 in = 2.54 cm" should not read as 2.540000000.
+     */
+    public static String fmtConv(double v, int decimals, boolean eng) {
+        if (Double.isNaN(v)) return "Error";
+        if (!Double.isFinite(v)) return v > 0 ? "\u221E" : "-\u221E";
+        if (v == 0) return "0";
+        int dec = Math.max(0, Math.min(9, decimals));
+        if (eng) return fmt(v, dec + 2, true);
+        double av = Math.abs(v);
+        // At or below the requested scale a rounded value would read as 0, which
+        // is a lie about a small quantity. Fall back to significant digits.
+        if (av < Math.pow(10, -dec)) return fmt(v, dec + 2, false);
+        String plain = trim(BigDecimal.valueOf(v).setScale(dec, RoundingMode.HALF_UP));
+        if (av >= 1e12 || plain.length() > 14) return fmt(v, dec + 2, false);
+        return plain;
+    }
+
     private static String trim(BigDecimal bd) {
         String s = bd.stripTrailingZeros().toPlainString();
         if (s.equals("-0")) return "0";

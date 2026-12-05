@@ -29,6 +29,10 @@ public final class Prefs {
     public int sigDigits()      { return sp.getInt("sig", 10); }
     public void sigDigits(int v) { sp.edit().putInt("sig", v).apply(); }
 
+    /** Decimal places on conversion output. The calculator keeps its own budget. */
+    public int convDecimals()      { return sp.getInt("convdec", 4); }
+    public void convDecimals(int v) { sp.edit().putInt("convdec", v).apply(); }
+
     public boolean eng()        { return sp.getBoolean("eng", false); }
     public void eng(boolean v)  { sp.edit().putBoolean("eng", v).apply(); }
 

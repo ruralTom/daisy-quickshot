@@ -84,6 +84,7 @@ build.sh              the whole build
 ## Status
 
 Personal project, built for daily use. Bugs get fixed when they annoy someone enough.
+See [CHANGELOG.md](CHANGELOG.md) for what changed when.
 
 ## Licence
 

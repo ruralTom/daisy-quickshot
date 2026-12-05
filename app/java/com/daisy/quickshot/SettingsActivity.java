@@ -135,9 +135,21 @@ public class SettingsActivity extends Activity {
 
         section("DISPLAY");
 
-        chips("Significant digits", new String[] { "6", "8", "10" },
+        chips("Calculator significant digits", new String[] { "6", "8", "10" },
                 new int[] { 6, 8, 10 }, prefs.sigDigits(),
                 value -> { prefs.sigDigits(value); broadcastRefresh(); rebuildSoft(); });
+
+        chips("Conversion decimal places", new String[] { "2", "3", "4", "5", "6" },
+                new int[] { 2, 3, 4, 5, 6 }, prefs.convDecimals(),
+                value -> { prefs.convDecimals(value); broadcastRefresh(); rebuildSoft(); });
+
+        TextView decNote = Ui.label(this,
+                "Conversions only \u2014 the calculator keeps its own precision. "
+                        + "Trailing zeros are dropped and the last digit is rounded.",
+                11f, 0xFF8A7C90);
+        decNote.setGravity(Gravity.START);
+        Ui.pad(decNote, this, 12, 0, 12, 8);
+        content.addView(decNote);
 
         toggleRow("Engineering notation", "Forces exponents in 3s (1.5e6, 2.2e-3)",
                 prefs.eng(), on -> { prefs.eng(on); broadcastRefresh(); });

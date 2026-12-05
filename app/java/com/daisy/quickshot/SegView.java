@@ -26,6 +26,7 @@ public class SegView extends View {
     private final Paint ghost = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint halo = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint textPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint outlinePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
 
     private String main = "0";
     private String unit = "";
@@ -111,7 +112,9 @@ public class SegView extends View {
 
     private void drawPlain(Canvas canvas) {
         float h = getHeight();
-        String s = displayText();
+        // The unit already has its own label beside the well, so the plain style
+        // draws the number only. displayText() still carries it for copy/talkback.
+        String s = main;
         float size = Math.min(h * 0.52f, (getWidth() * 0.92f) / Math.max(1, s.length()) * 1.55f);
         textPaint.setTextSize(Math.max(12f, size));
         textPaint.setTypeface(Typeface.create(Typeface.MONOSPACE, Typeface.BOLD));
@@ -119,7 +122,29 @@ public class SegView extends View {
         textPaint.setTextAlign(Paint.Align.RIGHT);
         Paint.FontMetrics fm = textPaint.getFontMetrics();
         float baseline = getHeight() * 0.5f - (fm.ascent + fm.descent) * 0.5f;
-        canvas.drawText(s, getWidth() - h * 0.10f, baseline, textPaint);
+        // A stroke widens the glyph box by roughly one rim, so the right inset
+        // carries that extra or the last glyph's rim clips at the edge.
+        float right = getWidth() - h * 0.115f;
+
+        // Contrast rim: the fill stays exactly the colour picked, and legibility
+        // comes from the outline rather than from a lifted fill.
+        outlinePaint.set(textPaint);
+        outlinePaint.setStyle(Paint.Style.STROKE);
+        outlinePaint.setStrokeWidth(Math.max(2f, size * 0.07f));
+        outlinePaint.setStrokeJoin(Paint.Join.ROUND);
+        outlinePaint.setStrokeCap(Paint.Cap.ROUND);
+        outlinePaint.setColor(rimColor(theme.plainText));
+        canvas.drawText(s, right, baseline, outlinePaint);
+
+        textPaint.setStyle(Paint.Style.FILL);
+        canvas.drawText(s, right, baseline, textPaint);
+    }
+
+    /** Light rim behind a dark fill, dark rim behind a light one. */
+    private static int rimColor(int fillColor) {
+        float luma = (Color.red(fillColor) * 0.299f + Color.green(fillColor) * 0.587f
+                + Color.blue(fillColor) * 0.114f) / 255f;
+        return luma < 0.30f ? 0xD9FFFFFF : 0xD90B0609;
     }
 
     /**

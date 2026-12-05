@@ -89,8 +89,11 @@ public final class Themes {
         float h = hsv[0];
         float sat = hsv[1];
         float val = hsv[2];
-        int hot = Color.HSVToColor(new float[] { h, Math.max(0f, sat * 0.35f),
-                Math.min(1f, val * 0.55f + 0.45f) });
+        // Chrome (sliders, thumbs, switches, chips, headers) has no glow and no
+        // outline, so it needs a value floor to stay visible on the near-black
+        // card. Same hue and saturation, so it still reads as the picked colour.
+        int chrome = Color.HSVToColor(new float[] { h, Math.max(0.30f, Math.min(1f, sat)),
+                Math.max(val, 0.72f) });
         int card = Color.HSVToColor(new float[] { h, Math.min(1f, sat * 0.55f + 0.18f), 0.055f });
         int key = Color.HSVToColor(new float[] { h, Math.min(1f, sat * 0.55f + 0.18f), 0.105f });
         int keyOp = Color.HSVToColor(new float[] { h, Math.min(1f, sat * 0.55f + 0.18f), 0.15f });
@@ -98,9 +101,9 @@ public final class Themes {
         int text = Color.HSVToColor(new float[] { h, 0.05f, 0.97f });
         return new Themes(CUSTOM_ID, "Custom",
                 card, alpha(rgb, 0.20f), text, alpha(text, 0.70f),
-                key, keyOp, rgb, 0xFFFFFFFF, rgb,
-                rgb, hot, rgb, alpha(rgb, 0.09f),
-                well, true, true, hot);
+                key, keyOp, rgb, 0xFFFFFFFF, chrome,
+                rgb, rgb, rgb, alpha(rgb, 0.09f),
+                well, true, true, rgb);
     }
 
     /** Whichever palette the preferences currently point at. */

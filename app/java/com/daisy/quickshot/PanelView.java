@@ -1092,7 +1092,7 @@ public class PanelView extends FrameLayout {
             return "0";
         }
         double out = Units.convert(v, cat, unitA, unitB);
-        return CalcEngine.fmt(out, prefs.sigDigits(), prefs.eng());
+        return CalcEngine.fmtConv(out, prefs.convDecimals(), prefs.eng());
     }
 
     private void refreshConv() {
