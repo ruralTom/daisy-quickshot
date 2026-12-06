@@ -281,16 +281,18 @@ public class SegView extends View {
             return;
         }
         if (c == ':') {
-            seg(lit, gh, SegFont.G, x, y + h * 0.34f, Math.max(w, t), t, t);
-            seg(lit, gh, SegFont.G, x, y + h * 0.66f, Math.max(w, t), t, t);
+            seg(lit, gh, SegFont.IDX_G, x, y + h * 0.34f, Math.max(w, t), t, t);
+            seg(lit, gh, SegFont.IDX_G, x, y + h * 0.66f, Math.max(w, t), t, t);
             return;
         }
-        if (c == '-') {
-            seg(lit, gh, SegFont.G, x, y + h * 0.5f - t * 0.5f, w, t, t);
+        if (c == '-' || c == '\u2212') {
+            // Hyphen separator between feet and inches, and the typographic
+            // minus on a negative result. Both are one middle bar.
+            seg(lit, gh, SegFont.IDX_G, x, y + h * 0.5f - t * 0.5f, w, t, t);
             return;
         }
         if (c == '\u00B7') {
-            seg(lit, gh, SegFont.G, x, y + h * 0.5f, Math.max(t, w * 0.5f), t, t);
+            seg(lit, gh, SegFont.IDX_G, x, y + h * 0.5f, Math.max(t, w * 0.5f), t, t);
             return;
         }
         if (c == '/') {
@@ -313,12 +315,12 @@ public class SegView extends View {
             return;
         }
         if (c == '=') {
-            seg(lit, gh, SegFont.G, x, y + h * 0.38f, w, t, t);
-            seg(lit, gh, SegFont.G, x, y + h * 0.62f, w, t, t);
+            seg(lit, gh, SegFont.IDX_G, x, y + h * 0.38f, w, t, t);
+            seg(lit, gh, SegFont.IDX_G, x, y + h * 0.62f, w, t, t);
             return;
         }
         if (c == '+') {
-            seg(lit, gh, SegFont.G, x, y + h * 0.5f - t * 0.5f, w, t, t);
+            seg(lit, gh, SegFont.IDX_G, x, y + h * 0.5f - t * 0.5f, w, t, t);
             SegFont.bar(lit, x + w * 0.5f, y + h * 0.2f, x + w * 0.5f, y + h * 0.8f, t);
             SegFont.bar(gh, x + w * 0.5f, y + h * 0.2f, x + w * 0.5f, y + h * 0.8f, t);
             return;

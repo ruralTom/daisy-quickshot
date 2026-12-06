@@ -30,6 +30,13 @@ public final class SegFont {
 
     public static final int COUNT = 11;
 
+    /**
+     * Segment G's *index*, for callers that add one segment directly.
+     * {@link #G} is a mask bit (1 &lt;&lt; 6); handing it to addSegment() selects
+     * case 64, falls through the switch and silently draws nothing.
+     */
+    public static final int IDX_G = 6;
+
     private SegFont() {}
 
     /** Mask of lit segments for a character, or 0 if the glyph is special-cased. */
