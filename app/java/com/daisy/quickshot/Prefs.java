@@ -58,7 +58,7 @@ public final class Prefs {
      * Fractional inches on length results: 0 = decimal as usual, otherwise
      * the denominator to round to (2, 4, 8, 16, 32, 64).
      */
-    public int fracInches()      { return sp.getInt("fracin", 0); }
+    public int fracInches()      { return sp.getInt("fracin", 16); }
     public void fracInches(int v) { sp.edit().putInt("fracin", v).apply(); }
 
     /** Which half of the panel was last in use: "CALC" or "CONV". */

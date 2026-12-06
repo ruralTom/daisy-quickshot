@@ -309,11 +309,21 @@ public final class CalcEngine {
         }
 
         StringBuilder sb = new StringBuilder(sign);
-        if ("ft".equals(unit)) {
+        // Under a foot the feet mark adds nothing: 10 3/8" is how anyone says
+        // it, and 0' 10 3/8" reads like a mistake. Feet only appear once there
+        // is at least one of them.
+        if ("ft".equals(unit) && feet > 0) {
+            // 3'-2 3/16" is how it is written on a drawing and how anyone
+            // reading a tape aloud says it. The hyphen is the standard
+            // separator, not a space.
             sb.append(feet).append('\'');
             if (whole > 0 || num > 0) {
-                sb.append(' ').append(whole);
-                if (num > 0) sb.append(' ').append(num).append('/').append(den);
+                sb.append('-');
+                if (whole > 0) {
+                    sb.append(whole);
+                    if (num > 0) sb.append(' ');
+                }
+                if (num > 0) sb.append(num).append('/').append(den);
                 sb.append('"');
             }
         } else {

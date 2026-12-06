@@ -67,6 +67,9 @@ public class SegView extends View {
         if (m.equals(this.main) && u.equals(this.unit)) return;
         this.main = m;
         this.unit = u;
+        // Everything in the well is drawn, not set as text, so TalkBack and
+        // uiautomator see an empty view. Publish the reading itself.
+        setContentDescription(displayText());
         rebuildGeometry();
         rebuildGlow();
         invalidate();

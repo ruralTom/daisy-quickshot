@@ -40,7 +40,12 @@ public class MainActivity extends Activity implements PanelView.Host {
                             | android.view.WindowInsets.Type.displayCutout());
             android.graphics.Insets nb = ins.getInsets(
                     android.view.WindowInsets.Type.navigationBars());
-            v.setPadding(sb.left, sb.top, sb.right, nb.bottom);
+            // Gesture navigation reports a 0px navigation-bar inset, so the
+            // floor of 26dp matters: without it the FLOAT OVER APPS button
+            // lands inside the back/home gesture strip and every tap on it is
+            // read as a swipe instead of a click.
+            v.setPadding(sb.left, sb.top, sb.right,
+                    Math.max(nb.bottom, (int) Ui.dp(MainActivity.this, 26)));
             return ins;
         });
 
