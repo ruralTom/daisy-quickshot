@@ -21,6 +21,7 @@ public class MainActivity extends Activity implements PanelView.Host {
     private Prefs prefs;
     private FrameLayout root;
     private PanelView panel;
+    private TextView updateBar;
 
     @Override
     protected void onCreate(Bundle b) {
@@ -82,6 +83,65 @@ public class MainActivity extends Activity implements PanelView.Host {
                 askOverlay();
             }
         }
+
+        maybeCheckUpdate();
+    }
+
+    // ------------------------------------------------------------ updates
+
+    /**
+     * Runs at most once a day. Shows a line above the footer only when GitHub has a
+     * release newer than the version this build was stamped with.
+     */
+    private void maybeCheckUpdate() {
+        if (Update.due(prefs)) {
+            Update.check(this, new Update.Done() {
+                @Override public void onResult(Update.Info info) {
+                    if (info != null && info.newer()) showUpdateBar(info.name, info.apk);
+                }
+            });
+        } else {
+            String name = prefs.updateLatest();
+            if (!name.isEmpty() && Update.compare(name, BuildInfo.NAME) > 0
+                    && !name.equals(prefs.updateSkipped())) {
+                showUpdateBar(name, prefs.updateApk());
+            }
+        }
+    }
+
+    private void showUpdateBar(final String name, final String url) {
+        if (updateBar != null || isFinishing()) return;
+
+        TextView bar = Ui.label(this, "\u2191  " + name + "  \u2014  TAP TO UPDATE", 10.5f, 0xFFFFC24D);
+        bar.setTypeface(Typeface.create("sans-serif-condensed", Typeface.BOLD));
+        bar.setLetterSpacing(0.10f);
+        bar.setGravity(Gravity.CENTER);
+        bar.setBackground(Ui.ripple(this, 0x33FFC24D, Ui.dp(this, 9), 0x66FFC24D));
+        bar.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) {
+                try {
+                    startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
+                } catch (Exception e) {
+                    toast("Couldn't open the download page");
+                }
+            }
+        });
+        bar.setOnLongClickListener(new View.OnLongClickListener() {
+            @Override public boolean onLongClick(View v) {
+                prefs.updateSkipped(name);
+                root.removeView(updateBar);
+                updateBar = null;
+                toast("Hidden until the next release");
+                return true;
+            }
+        });
+
+        FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, (int) Ui.dp(this, 30),
+                Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL);
+        lp.setMargins(0, 0, 0, (int) Ui.dp(this, 46));
+        root.addView(bar, lp);
+        updateBar = bar;
     }
 
     private void floatIt() {

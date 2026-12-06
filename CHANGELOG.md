@@ -4,6 +4,22 @@ Everything user-visible. The long-form build notes (pixel measurements, rejected
 iterations, which line of which file started it) live in the project note in the vault;
 this file is the short version.
 
+## 0.4.4 — 2026-12-05
+
+**The app now notices when a newer one exists.** There is no store to nag you, so it
+asks GitHub's release feed once a day — on launch, in the background, six-second
+timeout, silent on every failure — and puts a single line above the footer when the
+latest release is newer than the build you are running: `↑ 0.4.4 — TAP TO UPDATE`. Tap
+opens the APK; long-press hides that version until the next release ships. Settings →
+UPDATES shows when it last checked and has a "check for updates now" row.
+
+This is the only thing the app uses the network for, and it is why 0.4.4 asks for the
+INTERNET permission. Nothing is sent — it is a plain GET to `releases/latest`, no
+account, no identifier.
+
+A check that comes back empty (offline, rate limited, no releases published) is retried
+on the next launch after ten minutes rather than being written off for a day.
+
 ## 0.4.3 — 2026-12-05
 
 **The factory unit list is a normal person's list, not a metrology catalogue.** New

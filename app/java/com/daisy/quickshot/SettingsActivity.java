@@ -225,6 +225,31 @@ public class SettingsActivity extends Activity {
         content.addView(unitsBox);
         fillUnits();
 
+        section("UPDATES");
+
+        final String checked = prefs.updateCheckedAt() <= 0 ? "never"
+                : android.text.format.DateFormat.getMediumDateFormat(this)
+                        .format(new java.util.Date(prefs.updateCheckedAt()));
+        String latest = prefs.updateLatest();
+        String state = "This build is " + BuildInfo.NAME + ". Last checked " + checked + ".";
+        if (!latest.isEmpty() && Update.compare(latest, BuildInfo.NAME) > 0) {
+            state = "This build is " + BuildInfo.NAME + " \u2014 " + latest + " is available.";
+        }
+        actionRow("Check for updates now", state, () -> {
+            actionRowBusy(true);
+            Update.check(this, info -> {
+                actionRowBusy(false);
+                if (info == null) {
+                    toast("Couldn't reach GitHub \u2014 will try again tomorrow");
+                } else if (info.newer()) {
+                    toast(info.name + " is available");
+                } else {
+                    toast("Up to date (" + BuildInfo.NAME + ")");
+                }
+                rebuild();
+            });
+        });
+
         section("RESET");
 
         actionRow("Restore default unit list", "Puts every category back to factory picks", () -> {
@@ -672,6 +697,13 @@ public class SettingsActivity extends Activity {
     private void broadcastRefresh() {
         sendBroadcast(new Intent(OverlayService.ACTION_REFRESH)
                 .setPackage(getPackageName()));
+    }
+
+    private boolean busy;
+
+    private void actionRowBusy(boolean on) {
+        busy = on;
+        if (on) toast("Checking\u2026");
     }
 
     private void toast(String s) { Toast.makeText(this, s, Toast.LENGTH_SHORT).show(); }

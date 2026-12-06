@@ -26,6 +26,25 @@ public final class Prefs {
     public int vfdColor()        { return sp.getInt("vfdColor", 0xFFFF4E9E); }
     public void vfdColor(int v)  { sp.edit().putInt("vfdColor", v).apply(); }
 
+    // ---- update check -----------------------------------------------------
+    public long updateCheckedAt()          { return sp.getLong("upd_at", 0L); }
+    public void updateCheckedAt(long v)    { sp.edit().putLong("upd_at", v).apply(); }
+
+    /** Last version GitHub told us about, so the banner can show without a refetch. */
+    public String updateLatest()           { return sp.getString("upd_name", ""); }
+    public String updateApk()              { return sp.getString("upd_apk", ""); }
+    public String updatePage()             { return sp.getString("upd_page", ""); }
+
+    public void updateLatest(String name, String apk, String page) {
+        sp.edit().putString("upd_name", name)
+                .putString("upd_apk", apk)
+                .putString("upd_page", page).apply();
+    }
+
+    /** Version the user said "later" to; the banner stays quiet until a newer one ships. */
+    public String updateSkipped()          { return sp.getString("upd_skip", ""); }
+    public void updateSkipped(String v)    { sp.edit().putString("upd_skip", v).apply(); }
+
     public int sigDigits()      { return sp.getInt("sig", 10); }
     public void sigDigits(int v) { sp.edit().putInt("sig", v).apply(); }
 
