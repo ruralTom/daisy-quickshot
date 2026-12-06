@@ -4,6 +4,22 @@ Everything user-visible. The long-form build notes (pixel measurements, rejected
 iterations, which line of which file started it) live in the project note in the vault;
 this file is the short version.
 
+## 0.4.1 — 2026-12-05
+
+**Inches and feet come in two flavours: fractional and decimal.** The length list now
+carries four entries where it had two — `inches (fractional)`, `inches (decimal)`,
+`feet (fractional)`, `feet (decimal)`. Same conversion, different reading: the
+fractional entries round to the tape-measure increment and print `10'-5 1/2"`, the
+decimal entries print `10.46`. It is a per-unit choice on the conversion screen, so
+switching between the two is one tap on the TO chip rather than a trip through Settings.
+
+The increment itself stays in Settings, relabelled *Fraction denominator* (`OFF`, `1/8`,
+`1/16`, `1/32`, `1/64`), and now only affects the fractional entries.
+
+Unit choices are stored by id rather than symbol, since two entries share the symbol
+`in`. Lists saved by an older build are migrated once on first launch: a stored `in`
+keeps resolving to the fractional entry and gains its decimal twin.
+
 ## 0.4.0 — 2026-12-05
 
 **The Quick Settings tile can open the floating panel instead of the app window.**

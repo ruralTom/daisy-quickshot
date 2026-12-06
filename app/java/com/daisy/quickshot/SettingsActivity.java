@@ -154,13 +154,13 @@ public class SettingsActivity extends Activity {
         toggleRow("Engineering notation", "Forces exponents in 3s (1.5e6, 2.2e-3)",
                 prefs.eng(), on -> { prefs.eng(on); broadcastRefresh(); });
 
-        chips("Fractional inches", new String[] { "OFF", "1/8", "1/16", "1/32", "1/64" },
+        chips("Fraction denominator", new String[] { "OFF", "1/8", "1/16", "1/32", "1/64" },
                 new int[] { 0, 8, 16, 32, 64 }, prefs.fracInches(),
                 value -> { prefs.fracInches(value); broadcastRefresh(); rebuildSoft(); });
 
         TextView fracNote = Ui.label(this,
-                "Inches read like a tape measure (10 3/8\") and feet read as feet and inches "
-                        + "(3' 2 3/16\"). Length results only \u2014 other units keep decimals.",
+                "Used by the fractional inches and feet entries in the unit list: "
+                        + "10 3/8\", 3' 2 3/16\". Pick the decimal entries there for plain numbers.",
                 11f, 0xFF8A7C90);
         fracNote.setGravity(Gravity.START);
         Ui.pad(fracNote, this, 12, 0, 12, 8);
@@ -540,7 +540,7 @@ public class SettingsActivity extends Activity {
             unitsBox.addView(catHeader(c));
             if (!openCats.contains(c.id)) continue;
             final Set<String> on = Units.enabled(prefs, c);
-            for (final Units.U u : c.units) unitsBox.addView(unitRow(c, u, on.contains(u.sym)));
+            for (final Units.U u : c.units) unitsBox.addView(unitRow(c, u, on.contains(u.id)));
         }
     }
 
@@ -624,7 +624,7 @@ public class SettingsActivity extends Activity {
                 new int[] { accent(), 0xFF5A4B60 }));
         cb.setOnCheckedChangeListener((buttonView, isChecked) -> {
             Set<String> set = Units.enabled(prefs, c);
-            if (isChecked) set.add(u.sym); else set.remove(u.sym);
+            if (isChecked) set.add(u.id); else set.remove(u.id);
             if (set.isEmpty()) {
                 // never leave a category empty
                 buttonView.setChecked(true);

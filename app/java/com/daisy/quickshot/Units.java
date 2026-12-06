@@ -14,14 +14,28 @@ import java.util.Set;
 public final class Units {
 
     public static final class U {
+        /** Stable key for prefs. Equals {@link #sym} unless the unit is a variant. */
+        public final String id;
+        /** What the readout, chips and formula show. Two units may share one. */
         public final String sym;
+        /** The label in the pickers. */
         public final String name;
+        /** What people type when they mean this unit ("inch", "foot"). */
+        public final String alias;
         public final double factor;
         public final double offset;
         public final boolean on;
+        /** Carpenter's fractions when this unit is the TO side. */
+        public final boolean frac;
 
         U(String sym, String name, double factor, double offset, boolean on) {
-            this.sym = sym; this.name = name; this.factor = factor; this.offset = offset; this.on = on;
+            this(sym, sym, name, name, factor, offset, on, false);
+        }
+
+        U(String id, String sym, String name, String alias,
+          double factor, double offset, boolean on, boolean frac) {
+            this.id = id; this.sym = sym; this.name = name; this.alias = alias;
+            this.factor = factor; this.offset = offset; this.on = on; this.frac = frac;
         }
 
         public double toBase(double v) { return v * factor + offset; }
@@ -39,10 +53,26 @@ public final class Units {
             for (U u : units) if (u.sym.equals(s)) return u;
             return units[0];
         }
+
+        /** Exact id lookup — the only unambiguous one, since variants share a symbol. */
+        public U byId(String s) {
+            for (U u : units) if (u.id.equals(s)) return u;
+            return null;
+        }
     }
 
     private static U u(String sym, String name, double f, boolean on) {
         return new U(sym, name, f, 0, on);
+    }
+
+    /**
+     * A unit that shares a symbol with another one. Inches and feet exist twice:
+     * once reading as a tape measure ("10 3/8"), once as a plain decimal. Same
+     * maths, different label, chosen from the unit list instead of a global switch.
+     */
+    private static U v(String id, String sym, String name, String alias,
+                       double f, boolean on, boolean frac) {
+        return new U(id, sym, name, alias, f, 0, on, frac);
     }
 
     public static final Cat[] CATS = {
@@ -51,8 +81,10 @@ public final class Units {
             u("cm",  "centimetre",   0.01,         true),
             u("mm",  "millimetre",   0.001,        true),
             u("km",  "kilometre",    1000,         true),
-            u("in",  "inch",         0.0254,       true),
-            u("ft",  "foot",         0.3048,       true),
+            v("in",  "in", "inches (fractional)", "inch", 0.0254, true, true),
+            v("in_dec", "in", "inches (decimal)", "inch", 0.0254, true, false),
+            v("ft",  "ft", "feet (fractional)",   "foot", 0.3048, true, true),
+            v("ft_dec", "ft", "feet (decimal)",   "foot", 0.3048, true, false),
             u("yd",  "yard",         0.9144,       false),
             u("mi",  "mile",         1609.344,     true),
             u("nmi", "nautical mile",1852,         false)),
@@ -199,7 +231,7 @@ public final class Units {
         // 3. full unit name, with -s and -es plurals: "inch/inches", "kilometres"
         for (Cat c : CATS) {
             for (U u : c.units) {
-                String nm = u.name.toLowerCase(Locale.ROOT);
+                String nm = u.alias.toLowerCase(Locale.ROOT);
                 if (low.equals(nm) || low.equals(nm + "s") || low.equals(nm + "es")) return u;
             }
         }
@@ -254,27 +286,49 @@ public final class Units {
     // ---- enabled-unit bookkeeping ----
 
     public static Set<String> enabled(Prefs p, Cat c) {
+        if (!p.unitsMigrated()) migrateV2(p);
         String raw = p.enabledUnits(c.id);
         Set<String> set = new LinkedHashSet<>();
         if (raw == null) {
-            for (U u : c.units) if (u.on) set.add(u.sym);
-            if (set.isEmpty()) set.add(c.units[0].sym);
+            for (U u : c.units) if (u.on) set.add(u.id);
+            if (set.isEmpty()) set.add(c.units[0].id);
             return set;
         }
         if (raw.isEmpty()) return set;
         for (String s : raw.split("\u0001")) {
-            for (U u : c.units) if (u.sym.equals(s)) set.add(s);
+            for (U u : c.units) if (u.id.equals(s)) set.add(s);
         }
-        if (set.isEmpty()) set.add(c.units[0].sym);
+        if (set.isEmpty()) set.add(c.units[0].id);
         return set;
+    }
+
+    /**
+     * Lists saved before this release hold symbols. Both inches entries share
+     * "in", so a stored "in" only ever named the fractional one; add the
+     * decimal twin once, while leaving deliberately disabled units alone.
+     */
+    private static void migrateV2(Prefs p) {
+        for (Cat c : CATS) {
+            String raw = p.enabledUnits(c.id);
+            if (raw == null || raw.isEmpty()) continue;
+            Set<String> ids = new LinkedHashSet<>();
+            for (String s : raw.split("\u0001")) ids.add(s);
+            boolean changed = false;
+            for (U u : c.units) {
+                if (u.id.equals(u.sym)) continue;
+                if (ids.contains(u.sym) && !ids.contains(u.id)) { ids.add(u.id); changed = true; }
+            }
+            if (changed) setEnabled(p, c, ids);
+        }
+        p.unitsMigrated(true);
     }
 
     public static void setEnabled(Prefs p, Cat c, Set<String> set) {
         StringBuilder sb = new StringBuilder();
         for (U u : c.units) {
-            if (set.contains(u.sym)) {
+            if (set.contains(u.id)) {
                 if (sb.length() > 0) sb.append('\u0001');
-                sb.append(u.sym);
+                sb.append(u.id);
             }
         }
         p.enabledUnits(c.id, sb.toString());
@@ -283,15 +337,20 @@ public final class Units {
     public static List<U> visible(Prefs p, Cat c) {
         Set<String> on = enabled(p, c);
         List<U> out = new ArrayList<>();
-        for (U u : c.units) if (on.contains(u.sym)) out.add(u);
+        for (U u : c.units) if (on.contains(u.id)) out.add(u);
         return out;
     }
 
-    /** Make sure a stored symbol is still selectable; fall back to the first enabled unit. */
-    public static U pick(Prefs p, Cat c, String sym) {
+    /**
+     * Resolve a stored key. Old prefs hold bare symbols ("ft"), newer ones hold
+     * ids ("ft_dec"); a symbol only ever reaches the first match, so anything
+     * ambiguous keeps resolving to the fractional reading it was saved as.
+     */
+    public static U pick(Prefs p, Cat c, String key) {
         List<U> vis = visible(p, c);
-        for (U u : vis) if (u.sym.equals(sym)) return u;
-        for (U u : c.units) if (u.sym.equals(sym)) return u;
+        for (U u : vis) if (u.id.equals(key)) return u;
+        for (U u : vis) if (u.sym.equals(key)) return u;
+        for (U u : c.units) if (u.id.equals(key) || u.sym.equals(key)) return u;
         return vis.isEmpty() ? c.units[0] : vis.get(0);
     }
 

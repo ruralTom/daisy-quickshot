@@ -92,9 +92,16 @@ public final class Prefs {
     public void tape(String v)    { sp.edit().putString("tapel", v).apply(); }
 
 
-    /** CSV (unit-separator) list of enabled unit symbols for a category. null = defaults. */
+    /** CSV (unit-separator) list of enabled unit ids for a category. null = defaults. */
     public String enabledUnits(String cat) { return sp.getString("ue_" + cat, null); }
     public void enabledUnits(String cat, String csv) { sp.edit().putString("ue_" + cat, csv).apply(); }
+
+    /**
+     * One-shot upgrade flag: lists written before the fractional/decimal split
+     * stored bare symbols, so "in" can't tell the two variants apart.
+     */
+    public boolean unitsMigrated()      { return sp.getBoolean("uev2", false); }
+    public void unitsMigrated(boolean v) { sp.edit().putBoolean("uev2", v).apply(); }
 
     public void pushTape(String display) {
         String[] cur = tape().isEmpty() ? new String[0] : tape().split("\\|");

@@ -745,8 +745,8 @@ public class PanelView extends FrameLayout {
         List<Units.U> vis = Units.visible(prefs, cat);
         unitA = vis.isEmpty() ? cat.units[0] : vis.get(0);
         unitB = vis.size() > 1 ? vis.get(1) : unitA;
-        prefs.unitA(unitA.sym);
-        prefs.unitB(unitB.sym);
+        prefs.unitA(unitA.id);
+        prefs.unitB(unitB.id);
     }
 
     private LinearLayout.LayoutParams weight(Context c) { return weight(c, 1f); }
@@ -885,7 +885,7 @@ public class PanelView extends FrameLayout {
         final Units.U current = forFrom ? unitA : unitB;
 
         for (final Units.U u : cat.units) {
-            boolean enabledNow = on.contains(u.sym);
+            boolean enabledNow = on.contains(u.id);
             LinearLayout row = Ui.row(c);
             row.setGravity(Gravity.CENTER_VERTICAL);
             row.setBackground(Ui.ripple(c, 0x00000000, Ui.dp(c, 8), Themes.alpha(theme.accent, 0.22f)));
@@ -908,8 +908,8 @@ public class PanelView extends FrameLayout {
             }
 
             row.setOnClickListener(v -> {
-                if (forFrom) { unitA = u; prefs.unitA(u.sym); }
-                else { unitB = u; prefs.unitB(u.sym); }
+                if (forFrom) { unitA = u; prefs.unitA(u.id); }
+                else { unitB = u; prefs.unitB(u.id); }
                 hideSheet();
                 updateConvChips();
                 refreshConv();
@@ -1096,7 +1096,7 @@ public class PanelView extends FrameLayout {
         double out = Units.convert(v, cat, unitA, unitB);
         // Carpenter's inches: quoted marks carry the unit, so the label goes away.
         int den = prefs.fracInches();
-        if (den >= 2 && ("in".equals(unitB.sym) || "ft".equals(unitB.sym))) {
+        if (den >= 2 && unitB.frac) {
             double inches = "ft".equals(unitB.sym) ? out * 12.0 : out;
             String f = CalcEngine.frac(inches, unitB.sym, den);
             if (f != null) { fracShown = true; return f; }
@@ -1124,8 +1124,8 @@ public class PanelView extends FrameLayout {
         Units.U t = unitA;
         unitA = unitB;
         unitB = t;
-        prefs.unitA(unitA.sym);
-        prefs.unitB(unitB.sym);
+        prefs.unitA(unitA.id);
+        prefs.unitB(unitB.id);
         convInput = prev.replace(",", "");
         updateConvChips();
         refreshConv();
@@ -1317,14 +1317,14 @@ public class PanelView extends FrameLayout {
                 Units.Cat hintCat = Units.catOf(hinted);
                 cat = hintCat;
                 prefs.cat(cat.id);
-                unitA = Units.pick(prefs, cat, hinted.sym);
-                prefs.unitA(unitA.sym);
+                unitA = Units.pick(prefs, cat, hinted.id);
+                prefs.unitA(unitA.id);
                 unitB = null;
                 for (Units.U u : Units.visible(prefs, cat)) {
-                    if (!u.sym.equals(unitA.sym)) { unitB = u; break; }
+                    if (!u.id.equals(unitA.id)) { unitB = u; break; }
                 }
                 if (unitB == null) unitB = unitA;
-                prefs.unitB(unitB.sym);
+                prefs.unitB(unitB.id);
                 updateConvChips();
             }
             applyMode();
