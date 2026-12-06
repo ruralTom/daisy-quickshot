@@ -240,7 +240,7 @@ public class SettingsActivity extends Activity {
             Update.check(this, info -> {
                 actionRowBusy(false);
                 if (info == null) {
-                    toast("Couldn't reach GitHub \u2014 will try again tomorrow");
+                    toast("Couldn't reach GitHub \u2014 will retry later");
                 } else if (info.newer()) {
                     toast(info.name + " is available");
                 } else {

@@ -79,7 +79,7 @@ public final class Update {
                     got = fetch();
                 } catch (Throwable t) {
                     // offline, 404, rate limit, DNS, TLS, malformed JSON — all the same
-                    Log.w("qs-update", "check failed", t);
+                    Log.w("qs-update", "check failed: " + t);
                 }
                 Log.i("qs-update", "result " + (got == null ? "none" : got.name));
                 if (got != null) p.updateLatest(got.name, got.apk, got.page);
@@ -100,7 +100,11 @@ public final class Update {
         c.setRequestProperty("Accept", "application/vnd.github+json");
         c.setRequestProperty("User-Agent", "daisy-quickshot/" + BuildInfo.NAME);
         try {
-            if (c.getResponseCode() != 200) return null;
+            int code = c.getResponseCode();
+            if (code != 200) {
+                Log.w("qs-update", "http " + code);
+                return null;
+            }
             String body = slurp(c.getInputStream());
             JSONObject o = new JSONObject(body);
             String tag = o.optString("tag_name", "");
