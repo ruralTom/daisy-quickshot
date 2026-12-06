@@ -32,6 +32,13 @@ New glyphs: `'` and `"` are drawn as thin ticks in the same segment grid as the 
 accessibility services got an empty view. It now publishes the reading itself
 (`3'-2 3/16"`), which also makes the value scriptable over adb.
 
+**Blank glyphs fixed.** The hyphen, colon, equals sign and plus sign were drawing
+nothing: the code handed `addSegment()` a segment *mask* (`1 << 6`) where it wanted a
+segment *index* (`6`), so every one of them fell through the switch. The dash between
+feet and inches is what made it visible. The typographic minus on a negative result had
+the mirror-image bug — it fell through to the "unknown glyph" default of every segment,
+so `-10` rendered as a solid block; it is now a single middle bar.
+
 **FLOAT OVER APPS was half-unclickable.** Gesture navigation reports a zero-pixel
 navigation-bar inset, so the button sat inside the home/back swipe strip and taps on it
 were read as gestures. It now clears the strip.
