@@ -3,6 +3,7 @@ package com.daisy.quickshot;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Set;
 
 /**
@@ -160,6 +161,67 @@ public final class Units {
     public static Cat cat(String id) {
         for (Cat c : CATS) if (c.id.equals(id)) return c;
         return CATS[0];
+    }
+
+    /** Which category a unit belongs to. Identity comparison, not symbol. */
+    public static Cat catOf(U target) {
+        if (target != null) {
+            for (Cat c : CATS) for (U u : c.units) if (u == target) return c;
+        }
+        return CATS[0];
+    }
+
+    /**
+     * Guess the unit a blob of text refers to \u2014 "cm", "inches", "\u00B0F", "lbs".
+     * Symbols win over names so "in" means inches and not something a name
+     * happens to contain. Returns null when nothing plausible is there.
+     */
+    public static U sniff(String raw) {
+        if (raw == null) return null;
+        String t = raw.trim();
+        while (t.length() > 0 && ".,;:)]}\u00B0".indexOf(t.charAt(t.length() - 1)) >= 0) {
+            t = t.substring(0, t.length() - 1).trim();
+        }
+        if (t.length() < 1 || t.length() > 24) return null;
+        String low = t.toLowerCase(Locale.ROOT);
+
+        // 1. exact symbol, case-insensitive
+        for (Cat c : CATS) {
+            for (U u : c.units) if (low.equals(u.sym.toLowerCase(Locale.ROOT))) return u;
+        }
+        // 2. symbol with a sloppy plural, "kgs", "lbs"
+        if (low.endsWith("s")) {
+            String sing = low.substring(0, low.length() - 1);
+            for (Cat c : CATS) {
+                for (U u : c.units) if (sing.equals(u.sym.toLowerCase(Locale.ROOT))) return u;
+            }
+        }
+        // 3. full unit name, with -s and -es plurals: "inch/inches", "kilometres"
+        for (Cat c : CATS) {
+            for (U u : c.units) {
+                String nm = u.name.toLowerCase(Locale.ROOT);
+                if (low.equals(nm) || low.equals(nm + "s") || low.equals(nm + "es")) return u;
+            }
+        }
+        // 4. things people type that match no symbol or name
+        switch (low) {
+            case "c": case "celsius": case "centigrade": return find("TEMP", "\u00B0C");
+            case "f": case "fahrenheit":                return find("TEMP", "\u00B0F");
+            case "k": case "kelvin":                    return find("TEMP", "K");
+            case "kilo": case "kilos":                  return find("MASS", "kg");
+            case "foot": case "feet":                   return find("LENGTH", "ft");
+            case "square metre":                        return find("AREA", "m\u00B2");
+            default: return null;
+        }
+    }
+
+    /** Exact symbol lookup inside one category, null if absent. */
+    private static U find(String catId, String sym) {
+        for (Cat c : CATS) {
+            if (!c.id.equals(catId)) continue;
+            for (U u : c.units) if (u.sym.equals(sym)) return u;
+        }
+        return null;
     }
 
     /**

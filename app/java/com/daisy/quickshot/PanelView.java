@@ -1300,17 +1300,47 @@ public class PanelView extends FrameLayout {
         if (t.isEmpty()) return;
         String num = extractNumber(t);
         if (num != null) {
+            Units.U hinted = Units.sniff(textAfterNumber(t));
             mode = MODE_CONV;
             convInput = num;
+            if (hinted != null) {
+                Units.Cat hintCat = Units.catOf(hinted);
+                cat = hintCat;
+                prefs.cat(cat.id);
+                unitA = Units.pick(prefs, cat, hinted.sym);
+                prefs.unitA(unitA.sym);
+                unitB = null;
+                for (Units.U u : Units.visible(prefs, cat)) {
+                    if (!u.sym.equals(unitA.sym)) { unitB = u; break; }
+                }
+                if (unitB == null) unitB = unitA;
+                prefs.unitB(unitB.sym);
+                updateConvChips();
+            }
             applyMode();
             refreshConv();
-            toast("Pulled " + num);
+            toast("Pulled " + num + (hinted == null ? "" : " " + unitA.sym));
         } else {
             mode = MODE_CALC;
             engine.set(t);
             applyMode();
             refreshDisplay();
         }
+    }
+
+    /** Whatever follows the first number in a blob of text, trimmed. */
+    public static String textAfterNumber(String s) {
+        boolean started = false;
+        int i = 0;
+        while (i < s.length()) {
+            char c = s.charAt(i);
+            if (Character.isDigit(c) || c == '.') { started = true; i++; }
+            else if (!started && (c == '-' || c == '\u2212')) i++;
+            else if (c == ',' && started) i++;
+            else if (started) break;
+            else i++;
+        }
+        return started && i < s.length() ? s.substring(i).trim() : "";
     }
 
     /** First number in a blob of text, tolerating commas and a leading minus. */

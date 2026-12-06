@@ -36,6 +36,12 @@ choice vanished completely. `accent` is now a value-floored variant (same hue an
 saturation, value at least 0.72). Content still gets the exact colour; only chrome is
 lifted, because chrome has neither glow nor outline.
 
+**Selected text now carries its unit.** `PROCESS_TEXT` used to keep only the number and
+ignore the unit, so selecting `188.5cm` converted 188.5 *millimetres* — whatever the
+converter was last set to. It now reads the unit after the number (`cm`, `inches`,
+`lbs`, `°F`, `kg`, `gal`, and the full unit names), switches to the matching category and
+picks that unit. A bare number still lands in the current category, unchanged.
+
 **Settings labels disambiguate the two precision controls.**
 
 ## 0.2.0 — 2026-12-02
