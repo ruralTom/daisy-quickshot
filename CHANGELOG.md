@@ -18,14 +18,23 @@ through a transparent no-display activity that does nothing but start the servic
 finish.
 
 **Fractional inches.** Settings → *Fractional inches* → `OFF`, `1/8`, `1/16`, `1/32`,
-`1/64`. When the result unit is inches or feet, the number is rounded to that increment
-and shown the way a tape measure reads it: `10 3/8"`, and in feet `3' 2 3/16"`. The
-fraction is reduced (12/16 → 3/4), a whole increment carries (`11 63/64"` → `12"`,
+`1/64`. On by default at 1/16. When the result unit is inches or feet, the number is
+rounded to that increment and shown the way a tape measure reads it: `10 3/8"`, and in
+feet `3'-2 3/16"` — architectural separator, so the feet and the inches are one reading
+rather than two numbers. Under a foot the feet mark is dropped (`10 3/8"`, not `0'-10 3/8"`).
+The fraction is reduced (12/16 → 3/4), a whole increment carries (`11 63/64"` → `12"`,
 `11 63/64'` rolls the foot up), and the quote marks carry the unit so the label beside
 the readout is dropped. Length only — every other category keeps decimals.
 
 New glyphs: `'` and `"` are drawn as thin ticks in the same segment grid as the digits.
-Off by default; it is a display preference, not a correction to the maths.
+
+**The readout is now readable by TalkBack.** Everything in the well is drawn by hand, so
+accessibility services got an empty view. It now publishes the reading itself
+(`3'-2 3/16"`), which also makes the value scriptable over adb.
+
+**FLOAT OVER APPS was half-unclickable.** Gesture navigation reports a zero-pixel
+navigation-bar inset, so the button sat inside the home/back swipe strip and taps on it
+were read as gestures. It now clears the strip.
 
 ## 0.3.0 — 2026-12-05
 
