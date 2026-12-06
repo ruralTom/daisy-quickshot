@@ -345,12 +345,14 @@ public final class Units {
      * Resolve a stored key. Old prefs hold bare symbols ("ft"), newer ones hold
      * ids ("ft_dec"); a symbol only ever reaches the first match, so anything
      * ambiguous keeps resolving to the fractional reading it was saved as.
+     * Only enabled units are considered — an unticked one is not in the picker
+     * any more, so falling back to it would leave an unreachable choice on
+     * screen.
      */
     public static U pick(Prefs p, Cat c, String key) {
         List<U> vis = visible(p, c);
         for (U u : vis) if (u.id.equals(key)) return u;
         for (U u : vis) if (u.sym.equals(key)) return u;
-        for (U u : c.units) if (u.id.equals(key) || u.sym.equals(key)) return u;
         return vis.isEmpty() ? c.units[0] : vis.get(0);
     }
 

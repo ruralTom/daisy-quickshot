@@ -881,18 +881,19 @@ public class PanelView extends FrameLayout {
         card.addView(sv, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
 
-        Set<String> on = Units.enabled(prefs, cat);
         final Units.U current = forFrom ? unitA : unitB;
 
-        for (final Units.U u : cat.units) {
-            boolean enabledNow = on.contains(u.id);
+        // Only what is ticked in Settings. The list was showing every unit,
+        // dimmed, which meant scrolling past things the user had turned off
+        // to reach the handful they actually wanted.
+        for (final Units.U u : Units.visible(prefs, cat)) {
             LinearLayout row = Ui.row(c);
             row.setGravity(Gravity.CENTER_VERTICAL);
             row.setBackground(Ui.ripple(c, 0x00000000, Ui.dp(c, 8), Themes.alpha(theme.accent, 0.22f)));
             Ui.pad(row, c, 8, 0, 8, 0);
 
             TextView sym = Ui.label(c, u.sym, 15f,
-                    enabledNow ? (u == current ? theme.accent : theme.text) : theme.textDim);
+                    u == current ? theme.accent : theme.text);
             sym.setTypeface(Typeface.MONOSPACE);
             sym.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
             row.addView(sym, Ui.weighted(74, -1, 0f, c, 0, 0, 0, 0));
@@ -1382,7 +1383,32 @@ public class PanelView extends FrameLayout {
 
     /** Re-read everything after settings change. */
     public void refreshFromPrefs() {
+        revalidateUnits();
         theme = Themes.resolve(prefs);
         build();
+    }
+
+    /**
+     * Settings can untick the unit the panel is currently showing. Since the
+     * picker only lists ticked units now, an invisible choice would be
+     * unreachable — fall back to the first one that is still there.
+     */
+    private void revalidateUnits() {
+        if (cat == null) return;
+        List<Units.U> vis = Units.visible(prefs, cat);
+        if (vis.isEmpty()) return;
+        if (unitA == null || !vis.contains(unitA)) {
+            unitA = Units.pick(prefs, cat, unitA == null ? prefs.unitA() : unitA.id);
+            prefs.unitA(unitA.id);
+        }
+        if (unitB == null || !vis.contains(unitB)) {
+            unitB = Units.pick(prefs, cat, unitB == null ? prefs.unitB() : unitB.id);
+            prefs.unitB(unitB.id);
+        }
+        // If the fallback landed both sides on the same unit the conversion is
+        // an identity, which reads as a bug — take the first other one.
+        if (unitB == unitA && vis.size() > 1) {
+            for (Units.U u : vis) if (u != unitA) { unitB = u; prefs.unitB(u.id); break; }
+        }
     }
 }

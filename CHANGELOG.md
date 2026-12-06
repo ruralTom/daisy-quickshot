@@ -4,6 +4,17 @@ Everything user-visible. The long-form build notes (pixel measurements, rejected
 iterations, which line of which file started it) live in the project note in the vault;
 this file is the short version.
 
+## 0.4.2 — 2026-12-05
+
+**The converter's unit list honours the settings ticks.** It used to draw every unit in
+the category and dim the ones you had switched off, so a long category meant scrolling
+past rows you would never pick. Now an unticked unit is simply not in the list. Flip one
+back on in Settings → Units and it reappears.
+
+If a change in Settings removes the unit either side was using, the panel moves that side
+to the first one still available — and if that would leave FROM and TO on the same unit,
+TO takes the next one instead of showing a pointless identity conversion.
+
 ## 0.4.1 — 2026-12-05
 
 **Inches and feet come in two flavours: fractional and decimal.** The length list now
