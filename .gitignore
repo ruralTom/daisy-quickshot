@@ -10,6 +10,12 @@ dist/*.apk
 dist/*.idsig
 dist/*.apk.idsig
 
+# F-Droid repo: the generated index and APKs under fdroid/repo/ ARE committed (Pages
+# serves them), but the repo signing key and the config holding its password are not.
+fdroid/config.yml
+fdroid/*.p12
+fdroid/tmp/
+
 # Editor / OS noise
 *.swp
 *.log

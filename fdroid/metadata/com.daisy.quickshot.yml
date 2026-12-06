@@ -1,0 +1,39 @@
+AuthorName: ruralTom
+AuthorWebSite: https://github.com/ruralTom
+Categories:
+- Calculator
+License: MIT
+Name: Daisy's Quick Shot
+Summary: Floating calculator and unit converter with a seven-segment VFD display
+WebSite: https://github.com/ruralTom/daisy-quickshot
+SourceCode: https://github.com/ruralTom/daisy-quickshot
+IssueTracker: https://github.com/ruralTom/daisy-quickshot/issues
+Donate: ''
+AutoName: ''
+
+Description: |-
+  A calculator and unit converter for Android that lives in a floating window over
+  whatever you are doing. No Gradle, no AndroidX, no dependencies at all — about 4,500
+  lines of plain Java drawing everything by hand, including the display.
+
+  The readout is real seven-segment and fourteen-segment geometry, not a font: cached
+  glow, ghosted unlit segments. Styles include pink VFD, cyan VFD, red LCD, vintage green
+  LCD, plain text, and a custom colour.
+
+  * Calculator with an engineering/standard notation toggle.
+  * Unit converter across the usual categories, with its own on-screen keypad — the system
+    keyboard is never used, anywhere in the app.
+  * Inches and feet read fractionally (10 3/8", 3' 2 3/16"), and cooking units print the
+    way recipes do (1/2 cup, 1 1/2 tbsp).
+  * Floating panel: over other apps, draggable, resizable, pinnable.
+  * Quick Settings tile and a draggable dot for bringing the panel back.
+  * PROCESS_TEXT target: select 188.5cm in any app and convert it.
+
+  No analytics, no ads, no accounts. The only network use is a once-a-day GET to GitHub's
+  public release feed to see whether a newer version exists; nothing is sent.
+
+RepoType: git
+Repo: https://github.com/ruralTom/daisy-quickshot.git
+
+AutoUpdateMode: None
+UpdateCheckMode: None
