@@ -9,7 +9,7 @@ this file is the short version.
 **The app now notices when a newer one exists.** There is no store to nag you, so it
 asks GitHub's release feed once a day — on launch, in the background, six-second
 timeout, silent on every failure — and puts a single line above the footer when the
-latest release is newer than the build you are running: `↑ 0.4.4 — TAP TO UPDATE`. Tap
+latest release is newer than the build you are running: `↑ <version> — TAP TO UPDATE`. Tap
 opens the APK; long-press hides that version until the next release ships. Settings →
 UPDATES shows when it last checked and has a "check for updates now" row.
 
