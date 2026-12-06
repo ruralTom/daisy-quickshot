@@ -82,7 +82,7 @@ public final class SegFont {
     public static boolean isSpecial(char c) {
         return c == '.' || c == ',' || c == '-' || c == ' ' || c == '\u00B0'
                 || c == '/' || c == ':' || c == '\u00B2' || c == '\u00B3'
-                || c == '\u00B7' || c == '=' || c == '+';
+                || c == '\u00B7' || c == '=' || c == '+' || c == '\'' || c == '"';
     }
 
     /** How wide, in cell units, this character wants to be. */
@@ -92,6 +92,7 @@ public final class SegFont {
             case '-': case '\u00B7': return 0.62f;
             case ' ': return 0.40f;
             case '/': return 0.56f;
+            case '\'': case '"': return 0.42f;
             case '1': return 0.74f;
             default: return 1.0f;
         }

@@ -76,6 +76,8 @@ public class PanelView extends FrameLayout {
     private Units.Cat cat;
     private Units.U unitA, unitB;
     private String convInput = "";
+    /** convResult() chose the fractional-inch form; the unit label is then redundant. */
+    private boolean fracShown = false;
 
     private final float shadowInset;
     private final float cardRadius;
@@ -1053,7 +1055,7 @@ public class PanelView extends FrameLayout {
         } else {
             String res = convResult();
             main = res.isEmpty() ? "0" : res;
-            unit = unitB == null ? "" : unitB.sym;
+            unit = (unitB == null || fracShown) ? "" : unitB.sym;
             formula = convInput.isEmpty() ? "" : convInput + " " + unitA.sym;
         }
         if (main.isEmpty()) main = "0";
@@ -1092,6 +1094,14 @@ public class PanelView extends FrameLayout {
             return "0";
         }
         double out = Units.convert(v, cat, unitA, unitB);
+        // Carpenter's inches: quoted marks carry the unit, so the label goes away.
+        int den = prefs.fracInches();
+        if (den >= 2 && ("in".equals(unitB.sym) || "ft".equals(unitB.sym))) {
+            double inches = "ft".equals(unitB.sym) ? out * 12.0 : out;
+            String f = CalcEngine.frac(inches, unitB.sym, den);
+            if (f != null) { fracShown = true; return f; }
+        }
+        fracShown = false;
         return CalcEngine.fmtConv(out, prefs.convDecimals(), prefs.eng());
     }
 

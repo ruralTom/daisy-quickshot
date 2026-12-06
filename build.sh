@@ -33,8 +33,8 @@ if [ -z "$KS_PASS" ]; then
 fi
 KS_ALIAS=daisy
 
-VERSION_CODE=${VERSION_CODE:-3}
-VERSION_NAME=${VERSION_NAME:-0.3.0}
+VERSION_CODE=${VERSION_CODE:-4}
+VERSION_NAME=${VERSION_NAME:-0.4.0}
 
 rm -rf "$OUT"
 mkdir -p "$OUT/gen" "$OUT/classes" "$OUT/dex" "$DIST"

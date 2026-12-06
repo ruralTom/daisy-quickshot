@@ -50,6 +50,17 @@ public final class Prefs {
     public boolean keypad()       { return sp.getBoolean("keypad", true); }
     public void keypad(boolean v) { sp.edit().putBoolean("keypad", v).apply(); }
 
+    /** What the Quick Settings tile opens: true = floating panel, false = full app. */
+    public boolean tileFloat()       { return sp.getBoolean("tilefloat", true); }
+    public void tileFloat(boolean v) { sp.edit().putBoolean("tilefloat", v).apply(); }
+
+    /**
+     * Fractional inches on length results: 0 = decimal as usual, otherwise
+     * the denominator to round to (2, 4, 8, 16, 32, 64).
+     */
+    public int fracInches()      { return sp.getInt("fracin", 0); }
+    public void fracInches(int v) { sp.edit().putInt("fracin", v).apply(); }
+
     /** Which half of the panel was last in use: "CALC" or "CONV". */
     public String lastMode()       { return sp.getString("mode", "CALC"); }
     public void lastMode(String v) { sp.edit().putString("mode", v).apply(); }

@@ -154,6 +154,18 @@ public class SettingsActivity extends Activity {
         toggleRow("Engineering notation", "Forces exponents in 3s (1.5e6, 2.2e-3)",
                 prefs.eng(), on -> { prefs.eng(on); broadcastRefresh(); });
 
+        chips("Fractional inches", new String[] { "OFF", "1/8", "1/16", "1/32", "1/64" },
+                new int[] { 0, 8, 16, 32, 64 }, prefs.fracInches(),
+                value -> { prefs.fracInches(value); broadcastRefresh(); rebuildSoft(); });
+
+        TextView fracNote = Ui.label(this,
+                "Inches read like a tape measure (10 3/8\") and feet read as feet and inches "
+                        + "(3' 2 3/16\"). Length results only \u2014 other units keep decimals.",
+                11f, 0xFF8A7C90);
+        fracNote.setGravity(Gravity.START);
+        Ui.pad(fracNote, this, 12, 0, 12, 8);
+        content.addView(fracNote);
+
         section("ENTRY");
 
         toggleRow("Show the number pad",
@@ -187,6 +199,17 @@ public class SettingsActivity extends Activity {
         actionRow("Quick Settings tile",
                 "Add \"Quick Shot\" in the pull-down edit menu",
                 () -> toast("Open the shade, tap edit, drag Quick Shot in"));
+
+        chips("Tile opens", new String[] { "FLOATING", "FULL SCREEN" },
+                new int[] { 1, 0 }, prefs.tileFloat() ? 1 : 0,
+                value -> { prefs.tileFloat(value == 1); rebuildSoft(); });
+
+        TextView tileNote = Ui.label(this,
+                "The app icon always opens the full window. This only changes the tile.",
+                11f, 0xFF8A7C90);
+        tileNote.setGravity(Gravity.START);
+        Ui.pad(tileNote, this, 12, 0, 12, 8);
+        content.addView(tileNote);
 
         section("UNITS");
 

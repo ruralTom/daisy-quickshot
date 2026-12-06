@@ -4,6 +4,29 @@ Everything user-visible. The long-form build notes (pixel measurements, rejected
 iterations, which line of which file started it) live in the project note in the vault;
 this file is the short version.
 
+## 0.4.0 — 2026-12-05
+
+**The Quick Settings tile can open the floating panel instead of the app window.**
+Settings → *Tile opens* → `FLOATING` or `FULL SCREEN`. The launcher icon is untouched and
+always opens the normal window, so the tile can be the one-tap path and the icon stays
+the place you go to change things. With overlay permission missing the tile falls back
+to the app window, which asks for it. Default: floating.
+
+The tile can only collapse the shade by launching an activity, and starting the overlay
+service directly leaves the shade sitting on top of the panel, so the floating path goes
+through a transparent no-display activity that does nothing but start the service and
+finish.
+
+**Fractional inches.** Settings → *Fractional inches* → `OFF`, `1/8`, `1/16`, `1/32`,
+`1/64`. When the result unit is inches or feet, the number is rounded to that increment
+and shown the way a tape measure reads it: `10 3/8"`, and in feet `3' 2 3/16"`. The
+fraction is reduced (12/16 → 3/4), a whole increment carries (`11 63/64"` → `12"`,
+`11 63/64'` rolls the foot up), and the quote marks carry the unit so the label beside
+the readout is dropped. Length only — every other category keeps decimals.
+
+New glyphs: `'` and `"` are drawn as thin ticks in the same segment grid as the digits.
+Off by default; it is a display preference, not a correction to the maths.
+
 ## 0.3.0 — 2026-12-05
 
 **Conversion decimals are now their own setting.**

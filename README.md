@@ -23,7 +23,8 @@ pops the system keyboard. The display is seven-segment geometry, not a font.
 
 - **Calculator** with an engineering/standard notation toggle.
 - **Unit converter** across the usual categories, with its own on-screen keypad — the
-  system keyboard is never used, anywhere in the app.
+  system keyboard is never used, anywhere in the app. Inches and feet can read
+  fractionally (`10 3/8"`, `3' 2 3/16"`) at 1/8 to 1/64, or as plain decimals.
 - **Readout styles**: pink VFD (default), cyan VFD, red LCD, vintage green LCD, plain
   text, and a custom colour with hue/saturation/value pickers. The VFD styles are drawn
   as real 7/14-segment vector geometry with a cached glow pass and ghosted unlit
@@ -31,7 +32,8 @@ pops the system keyboard. The display is seven-segment geometry, not a font.
 - **Floating panel**: opens over other apps, resizable, draggable, pinnable so it does
   not bubble back up when you switch apps.
 - **Quick Settings tile** that collapses the shade and opens the calculator, plus a
-  draggable dot for bringing it back.
+  draggable dot for bringing it back. The tile opens the floating panel or the full
+  window, your choice; the launcher icon always opens the full window.
 - **PROCESS_TEXT** target: select `188.5cm` in any app and convert it.
 
 Pixel-verified on a Pixel at 1080x2340.

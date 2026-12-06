@@ -263,4 +263,75 @@ public final class CalcEngine {
         if (s.equals("-0")) return "0";
         return s;
     }
+
+    /**
+     * Inches as a carpenter reads them. 10.4 in at 16ths -> {@code 10 3/8"},
+     * 38.2 in to feet -> {@code 3' 2 3/16"}. Returns null when the unit or the
+     * setting does not apply, so the caller can fall back to decimals.
+     *
+     * @param inches  the value in inches (feet arrive as inches x 12)
+     * @param unit    "in" or "ft"
+     * @param denom   denominator to round to: 2, 4, 8, 16, 32, 64, or 0 for off
+     */
+    public static String frac(double inches, String unit, int denom) {
+        if (denom < 2 || (!"in".equals(unit) && !"ft".equals(unit))) return null;
+        if (Double.isNaN(inches) || Double.isInfinite(inches)) return null;
+        if (Math.abs(inches) >= 1e9) return null;
+
+        String sign = inches < 0 ? "\u2212" : "";
+        double a = Math.abs(inches);
+        long whole, num, den;
+        int feet = 0;
+
+        if ("ft".equals(unit)) {
+            double totalIn = a;
+            feet = (int) Math.floor(totalIn / 12.0);
+            double rem = totalIn - feet * 12.0;
+            long ticks = Math.round(rem * denom);
+            // 11 63/64 rounds up to a whole foot, not to 12 0/64.
+            if (ticks >= 12L * denom) { feet++; ticks -= 12L * denom; }
+            whole = ticks / denom;
+            num = ticks % denom;
+            den = denom;
+        } else {
+            long ticks = Math.round(a * denom);
+            whole = ticks / denom;
+            num = ticks % denom;
+            den = denom;
+            if (whole == 0 && num == 0) { whole = 0; num = 0; }
+        }
+
+        // 12/16 -> 3/4. A zero numerator drops the fraction entirely.
+        if (num > 0) {
+            long g = gcd(num, den);
+            num /= g;
+            den /= g;
+        }
+
+        StringBuilder sb = new StringBuilder(sign);
+        if ("ft".equals(unit)) {
+            sb.append(feet).append('\'');
+            if (whole > 0 || num > 0) {
+                sb.append(' ').append(whole);
+                if (num > 0) sb.append(' ').append(num).append('/').append(den);
+                sb.append('"');
+            }
+        } else {
+            if (whole > 0) {
+                sb.append(whole);
+                if (num > 0) sb.append(' ').append(num).append('/').append(den);
+            } else if (num > 0) {
+                sb.append(num).append('/').append(den);
+            } else {
+                sb.append('0');
+            }
+            sb.append('"');
+        }
+        return sb.toString();
+    }
+
+    private static long gcd(long a, long b) {
+        while (b != 0) { long t = a % b; a = b; b = t; }
+        return a == 0 ? 1 : a;
+    }
 }

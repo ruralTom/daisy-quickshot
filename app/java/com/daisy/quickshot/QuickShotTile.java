@@ -7,7 +7,8 @@ import android.service.quicksettings.Tile;
 import android.service.quicksettings.TileService;
 
 /**
- * Pull-down tile. Drops you into the calculator.
+ * Pull-down tile. Opens the calculator, either as the app window or as the
+ * floating panel depending on the "Tile opens" setting.
  *
  * "Drop you in" means the shade has to get out of the way: both
  * startActivityAndCollapse flavours collapse the panel list and then launch the
@@ -30,7 +31,8 @@ public class QuickShotTile extends TileService {
 
     @Override
     public void onClick() {
-        Intent i = new Intent(this, MainActivity.class);
+        boolean floatIt = new Prefs(this).tileFloat();
+        Intent i = new Intent(this, floatIt ? FloatLaunch.class : MainActivity.class);
         i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
 
         if (Build.VERSION.SDK_INT >= 34) {

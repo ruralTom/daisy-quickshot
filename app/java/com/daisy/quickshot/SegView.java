@@ -295,6 +295,20 @@ public class SegView extends View {
             SegFont.bar(gh, x, y + h, x + w, y, t);
             return;
         }
+        if (c == '\'' || c == '"') {
+            // Feet/inches marks: short ticks hanging from the top of the cell,
+            // one for feet and two for inches. Kept thin so 3' 4 1/2" still
+            // fits inside the same 14-cell grid as a plain number.
+            float tw = Math.max(1.6f, t * 0.62f);
+            float top = y + h * 0.06f, bot = y + h * 0.30f;
+            if (c == '\'') {
+                SegFont.bar(lit, x + w * 0.5f, bot, x + w * 0.5f, top, tw);
+            } else {
+                SegFont.bar(lit, x + w * 0.40f, bot, x + w * 0.40f, top, tw);
+                SegFont.bar(lit, x + w * 0.62f, bot, x + w * 0.62f, top, tw);
+            }
+            return;
+        }
         if (c == '=') {
             seg(lit, gh, SegFont.G, x, y + h * 0.38f, w, t, t);
             seg(lit, gh, SegFont.G, x, y + h * 0.62f, w, t, t);
