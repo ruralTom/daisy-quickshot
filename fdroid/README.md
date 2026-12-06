@@ -5,7 +5,7 @@ It exists because sideloading means no updates: the F-Droid client will do that 
 it knows about a repo.
 
 ```
-repo_url: https://ruralTom.github.io/daisy-quickshot/fdroid/repo
+repo_url: https://ruraltom.github.io/daisy-quickshot/fdroid/repo
 ```
 
 Published by GitHub Pages straight from this directory (Pages source: `main`, root).

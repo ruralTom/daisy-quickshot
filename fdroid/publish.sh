@@ -4,7 +4,7 @@
 #   ./fdroid/publish.sh
 #
 # Then commit the result. GitHub Pages serves this directory as-is, so the repo URL is
-# https://ruralTom.github.io/daisy-quickshot/fdroid/repo
+# https://ruraltom.github.io/daisy-quickshot/fdroid/repo
 #
 # The signing key lives OUTSIDE this repository (see config.yml -> keystore). Do not
 # commit it and do not lose it: the repo fingerprint users typed in comes from that key,
