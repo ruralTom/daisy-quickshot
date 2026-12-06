@@ -1,0 +1,3 @@
+• Notices when a newer release exists: one silent GitHub check a day, a single line above the footer when there is one, tap to open it, long-press to hide that version.
+• First release with the INTERNET permission — the updater needs it.
+• If you were on 0.4.3 or earlier and use a per-app firewall, the app may stay blocked until you toggle its row in the firewall app or reboot. Nothing needs to be reinstalled.

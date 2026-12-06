@@ -1,0 +1,22 @@
+A calculator and unit converter for Android that lives in a floating window over whatever you are doing. No Gradle, no AndroidX, no dependencies at all — about 4,500 lines of plain Java drawing everything by hand, including the display.
+
+The readout is real seven-segment and fourteen-segment geometry, not a font: cached glow, ghosted unlit segments, the whole vintage instrument look. Styles include pink VFD (default), cyan VFD, red LCD, vintage green LCD, plain text, and a custom colour with hue/saturation/value pickers.
+
+WHAT IT DOES
+
+• Calculator with an engineering/standard notation toggle.
+• Unit converter across the usual categories — length, mass, volume, temperature, area, speed, time, data, pressure, energy, angle, fuel economy and more.
+• Its own on-screen keypad, everywhere in the app. The system keyboard is never used, so nothing pops up and nothing covers the numbers.
+• Inches and feet read fractionally (10 3/8", 3' 2 3/16") from 1/8 down to 1/64, or as plain decimals. Cooking units print like recipes do: 1/2 cup, 3/4 cup, 1 1/2 tbsp.
+• Floating panel: opens over other apps, draggable, resizable, pinnable so it does not bubble back up when you switch apps.
+• Quick Settings tile that collapses the shade and opens the calculator, plus a draggable dot for bringing the panel back.
+• PROCESS_TEXT target: select 188.5cm in any app and convert it.
+• Units are grouped by measurement system and sorted smallest to largest, and the factory list is the everyday set rather than a metrology catalogue — the specialist units are one tap away in Settings.
+
+PRIVACY
+
+The app has no analytics, no ads, no accounts, no identifiers. The only network use is a once-a-day GET to GitHub's public release feed to see whether a newer version exists; nothing is sent, and every failure is silent.
+
+WHAT IT IS NOT
+
+It is not a scientific calculator with history and graphing, and it is not a replacement for a full unit-conversion suite with currency rates. It is the thing you want for ten seconds while reading a recipe, a datasheet, or a foreign web page.

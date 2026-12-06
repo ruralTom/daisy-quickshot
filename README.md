@@ -63,6 +63,24 @@ You need:
 
 The signed APK lands in `dist/`.
 
+## Troubleshooting
+
+**"Couldn't reach GitHub" on a phone that clearly has internet.** If you updated from
+0.4.3 or earlier, the app did not have the INTERNET permission until 0.4.4, and some
+per-app firewalls (CalyxOS's Datura, NetGuard, AFWall+, the firewall built into some ROMs)
+keep the old "no network" decision after a permission is added. The app is blocked, not
+broken, and `ping` from a terminal will still work because the shell is exempt.
+
+Two commands confirm it:
+
+```
+adb shell dumpsys netpolicy | grep -E "UID=<uid>|REJECT_ALL"
+adb shell settings get global restricted_networking_mode
+```
+
+Fix it on the phone: toggle the app's row in the firewall app, or reboot — either one
+makes the firewall rebuild its rules. Quick Shot does not need to be reinstalled.
+
 ## Source layout
 
 ```

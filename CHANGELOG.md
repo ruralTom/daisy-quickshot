@@ -20,6 +20,16 @@ account, no identifier.
 A check that comes back empty (offline, rate limited, no releases published) is retried
 on the next launch after ten minutes rather than being written off for a day.
 
+**Updating from 0.4.3 or earlier on a phone with a per-app firewall.** 0.4.3 and every
+build before it had no INTERNET permission, so firewalls recorded the app as "does not
+use the network" and some of them do not recompute that when a later build adds the
+permission. The app then stays blocked even though it now asks for internet. Symptom:
+`Couldn't reach GitHub` with a perfectly good network, and `UnknownHostException: Unable
+to resolve host "api.github.com"` in logcat. Fix: make the firewall rebuild the app's
+rules — toggle its row in Datura / NetGuard / AFWall+ / the ROM's per-app network switch,
+or reboot. Nothing needs to change in Quick Shot. Seen on CalyxOS with Datura; the app
+was innocent, and so was DNS.
+
 ## 0.4.3 — 2026-12-05
 
 **The factory unit list is a normal person's list, not a metrology catalogue.** New
