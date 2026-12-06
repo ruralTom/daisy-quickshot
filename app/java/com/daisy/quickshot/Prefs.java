@@ -103,6 +103,13 @@ public final class Prefs {
     public boolean unitsMigrated()      { return sp.getBoolean("uev2", false); }
     public void unitsMigrated(boolean v) { sp.edit().putBoolean("uev2", v).apply(); }
 
+    /**
+     * One-shot flag for units added after a list was saved. A saved list never
+     * held them, so they would otherwise stay invisible forever.
+     */
+    public boolean spoonsAdded()      { return sp.getBoolean("uev3", false); }
+    public void spoonsAdded(boolean v) { sp.edit().putBoolean("uev3", v).apply(); }
+
     public void pushTape(String display) {
         String[] cur = tape().isEmpty() ? new String[0] : tape().split("\\|");
         StringBuilder sb = new StringBuilder();

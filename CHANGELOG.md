@@ -4,6 +4,28 @@ Everything user-visible. The long-form build notes (pixel measurements, rejected
 iterations, which line of which file started it) live in the project note in the vault;
 this file is the short version.
 
+## 0.4.3 — 2026-12-05
+
+**The factory unit list is a normal person's list, not a metrology catalogue.** New
+installs (and Settings → *Restore default unit list*) now tick the units people actually
+use and leave the specialist ones off: `mm`-to-`km` and `inches`-to-`miles` for length,
+`mg`/`g`/`kg` and `oz`/`lb` for mass, the everyday volume set, and so on. Cubic units,
+`knot`, `stone`, `gradian`, `turn`, `BTU` and friends are all still there, one tap away
+in Settings → Units — they just aren't pre-ticked.
+
+**Units are grouped by measurement system and sorted smallest to largest inside it.**
+A mixed list shows `METRIC`, `US / IMPERIAL` or `OTHER` headers; a category that lives
+in one system (temperature, fuel economy) shows none. `mm cm m km` reads like the
+ruler it is, instead of the order someone happened to type the table in.
+
+**Cooking fractions.** teaspoons, tablespoons and cups now print the way recipes do —
+`1/2 cup`, `3/4 cup`, `1 1/2 tbsp` — snapping to 1/8, 1/4, 1/3, 3/8, 1/2, 5/8, 2/3, 3/4,
+7/8 of a unit. Anything that isn't close to a kitchen fraction falls back to a decimal,
+so you don't get `0.8333 cup` dressed up as `5/6`. Metric units keep plain decimals.
+
+The picker also got taller and its rows shorter, because a nine-unit length list with
+two group headers used to need a scroll.
+
 ## 0.4.2 — 2026-12-05
 
 **The converter's unit list honours the settings ticks.** It used to draw every unit in

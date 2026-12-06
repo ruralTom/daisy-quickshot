@@ -886,7 +886,23 @@ public class PanelView extends FrameLayout {
         // Only what is ticked in Settings. The list was showing every unit,
         // dimmed, which meant scrolling past things the user had turned off
         // to reach the handful they actually wanted.
-        for (final Units.U u : Units.visible(prefs, cat)) {
+        List<Units.U> vis = Units.visible(prefs, cat);
+        // Headers only pay for themselves when a category really has more than
+        // one system in the list; "METRIC" over three metric units is noise.
+        boolean multi = false;
+        for (Units.U u : vis) if (vis.get(0).sys != u.sys) multi = true;
+        int lastSys = -1;
+        for (final Units.U u : vis) {
+            if (multi && u.sys != lastSys) {
+                TextView grp = Ui.label(c, Units.sysName(u.sys), 9f, theme.textDim);
+                grp.setTypeface(Typeface.create("sans-serif-condensed", Typeface.BOLD));
+                grp.setLetterSpacing(0.14f);
+                grp.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
+                Ui.pad(grp, c, 8, 0, 8, 0);
+                list.addView(grp, new LinearLayout.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT, (int) Ui.dp(c, 18)));
+                lastSys = u.sys;
+            }
             LinearLayout row = Ui.row(c);
             row.setGravity(Gravity.CENTER_VERTICAL);
             row.setBackground(Ui.ripple(c, 0x00000000, Ui.dp(c, 8), Themes.alpha(theme.accent, 0.22f)));
@@ -917,7 +933,7 @@ public class PanelView extends FrameLayout {
             });
 
             LinearLayout.LayoutParams rlp = new LinearLayout.LayoutParams(
-                    ViewGroup.LayoutParams.MATCH_PARENT, (int) Ui.dp(c, 38));
+                    ViewGroup.LayoutParams.MATCH_PARENT, (int) Ui.dp(c, 36));
             list.addView(row, rlp);
         }
 
@@ -940,7 +956,7 @@ public class PanelView extends FrameLayout {
                 Gravity.BOTTOM);
         clp.setMargins((int) Ui.dp(c, 8), 0, (int) Ui.dp(c, 8), (int) Ui.dp(c, 8));
         ((FrameLayout.LayoutParams) clp).height = Math.min(
-                (int) Ui.dp(c, 340), (int) (getHeight() * 0.82f));
+                (int) Ui.dp(c, 480), (int) (getHeight() * 0.88f));
         sheetLayer.addView(card, clp);
     }
 
@@ -1095,6 +1111,12 @@ public class PanelView extends FrameLayout {
             return "0";
         }
         double out = Units.convert(v, cat, unitA, unitB);
+        // Cooking measures read as "1 1/2" and keep the unit label outside.
+        if (unitB.cook) {
+            String f = CalcEngine.cookFrac(out);
+            fracShown = false;
+            if (f != null) return f;
+        }
         // Carpenter's inches: quoted marks carry the unit, so the label goes away.
         int den = prefs.fracInches();
         if (den >= 2 && unitB.frac) {

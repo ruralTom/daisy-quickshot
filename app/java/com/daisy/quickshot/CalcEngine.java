@@ -340,6 +340,39 @@ public final class CalcEngine {
         return sb.toString();
     }
 
+    /**
+     * Cooking amounts. Cups and spoons are spoken in halves, thirds and
+     * quarters, never in hundredths. Returns null when the value is nowhere
+     * near a fraction anyone would say out loud, so the caller keeps decimals.
+     */
+    public static String cookFrac(double v) {
+        if (Double.isNaN(v) || Double.isInfinite(v)) return null;
+        if (Math.abs(v) >= 1e6) return null;
+        String sign = v < 0 ? "\u2212" : "";
+        double a = Math.abs(v);
+        long whole = (long) Math.floor(a + 1e-9);
+        double r = a - whole;
+        int[][] cand = {{0, 1}, {1, 8}, {1, 4}, {1, 3}, {3, 8},
+                        {1, 2}, {5, 8}, {2, 3}, {3, 4}, {7, 8}, {1, 1}};
+        double best = 9;
+        int bn = 0, bd = 1;
+        for (int[] f : cand) {
+            double diff = Math.abs(r - (double) f[0] / f[1]);
+            if (diff < best) { best = diff; bn = f[0]; bd = f[1]; }
+        }
+        if (best > 0.02 + 1e-9) return null;
+        if (bn == bd) { whole++; bn = 0; }
+        StringBuilder sb = new StringBuilder(sign);
+        if (whole > 0) sb.append(whole);
+        if (bn > 0) {
+            if (whole > 0) sb.append(' ');
+            sb.append(bn).append('/').append(bd);
+        } else if (whole == 0) {
+            sb.append('0');
+        }
+        return sb.toString();
+    }
+
     private static long gcd(long a, long b) {
         while (b != 0) { long t = a % b; a = b; b = t; }
         return a == 0 ? 1 : a;
